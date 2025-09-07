@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>📚 14장 디지털 책</title>
+    <style>
+        body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+               font-family: -apple-system, sans-serif; min-height: 100vh; 
+               display: flex; flex-direction: column; align-items: center; 
+               padding: 20px; color: white; }
+        h1 { margin-bottom: 30px; font-size: 2.2em; }
+        .book-viewer { width: 800px; height: 600px; position: relative; 
+                       background: #fff; border-radius: 15px; 
+                       box-shadow: 0 15px 50px rgba(0,0,0,0.4); overflow: hidden; }
+        .page { position: absolute; width: 100%; height: 100%; 
+                transform-origin: left center; 
+                transition: transform 0.8s ease; cursor: pointer; }
+        .page img { width: 100%; height: 100%; object-fit: contain; }
+        .page.flipped { transform: rotateY(-180deg); }
+        .controls { background: rgba(255,255,255,0.15); border-radius: 30px; 
+                    padding: 25px; margin: 25px 0; display: flex; 
+                    align-items: center; gap: 25px; }
+        .controls button { background: linear-gradient(45deg, #667eea, #764ba2); 
+                           color: white; border: none; padding: 15px 25px; 
+                           border-radius: 25px; cursor: pointer; font-weight: bold; }
+        .page-info { background: rgba(255,255,255,0.1); padding: 15px 25px; 
+                     border-radius: 25px; font-weight: bold; }
+        @media (max-width: 768px) { .book-viewer { width: 90vw; height: 70vh; } }
+    </style>
+</head>
+<body>
+    <h1>📚 14장 디지털 책</h1>
+    
+    <div class="book-viewer" id="bookViewer"></div>
+    
+    <div class="controls">
+        <button onclick="book.prevPage()">⬅️ 이전</button>
+        <div class="page-info" id="pageInfo">1 / 14</div>
+        <button onclick="book.nextPage()">다음 ➡️</button>
+    </div>
+
+    <script>
+        class SimpleFlipBook {
+            constructor() {
+                this.currentPage = 0;
+                this.pages = [];
+                this.init();
+            }
+            
+            init() {
+                const viewer = document.getElementById('bookViewer');
+                
+                // 14장 이미지 자동 로딩
+                for (let i = 1; i <= 14; i++) {
+                    const page = document.createElement('div');
+                    page.className = 'page';
+                    page.style.zIndex = 15 - i;
+                    page.innerHTML = `<img src="페이지${i}.png" alt="페이지 ${i}">`;
+                    viewer.appendChild(page);
+                }
+                
+                this.pages = viewer.querySelectorAll('.page');
+                this.updateDisplay();
+                
+                // 키보드 조작
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'ArrowRight') this.nextPage();
+                    if (e.key === 'ArrowLeft') this.prevPage();
+                });
+            }
+            
+            nextPage() {
+                if (this.currentPage < this.pages.length - 1) {
+                    this.currentPage++;
+                    this.updateDisplay();
+                }
+            }
+            
+            prevPage() {
+                if (this.currentPage > 0) {
+                    this.currentPage--;
+                    this.updateDisplay();
+                }
+            }
+            
+            updateDisplay() {
+                this.pages.forEach((page, index) => {
+                    if (index < this.currentPage) {
+                        page.classList.add('flipped');
+                    } else {
+                        page.classList.remove('flipped');
+                    }
+                });
+                
+                document.getElementById('pageInfo').textContent = 
+                    `${this.currentPage + 1} / ${this.pages.length}`;
+            }
+        }
+        
+        const book = new SimpleFlipBook();
+    </script>
+</body>
+</html>
